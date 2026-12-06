@@ -34,7 +34,7 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 
 서버를 재시작하면 새로운 도시 생성이 동작합니다. 키는 `src/app/api/generate-city+api.ts`와 서버 코드에서만 사용하며 `EXPO_PUBLIC_` 환경 변수나 클라이언트 코드에 넣지 않습니다. 강의 PDF에 있는 예제 키는 사용하지 않습니다. 키가 없으면 준비된 도시와 기록 기능은 사용할 수 있고, AI 생성 시 준비 중 안내가 표시됩니다.
 
-개발 중 `fetch('/api/generate-city')`는 Expo 개발 서버로 연결됩니다. 배포 앱에서는 이 API를 호스팅한 뒤 Expo Router 플러그인의 `origin`을 그 주소로 설정해야 합니다. 현재 요청 제한은 개발용 단일 서버 기준입니다. 공개 서비스 배포 전에는 인증과 공유 저장소 기반의 사용량 제한이 필요합니다. 이번 작업에서 서버 배포나 유료 API 호출은 하지 않았습니다.
+개발 중 `fetch('/api/generate-city')`는 Expo 개발 서버로 연결됩니다. 배포 앱에서는 이 API를 호스팅한 뒤 Expo Router 플러그인의 `origin`을 그 주소로 설정해야 합니다. 앱 서버 자체의 요청 횟수 제한은 없습니다. Gemini API에서 반환하는 사용 한도 오류는 화면에 안내합니다.
 
 날씨는 별도 키 없이 Open-Meteo를 사용합니다. 날씨를 불러오지 못해도 빙고와 사진 저장은 계속 사용할 수 있습니다. 서버 예시와 현재 API는 [Expo API Routes](https://docs.expo.dev/router/web/api-routes/), [Gemini generateContent](https://aistudio.google.com/api-reference/generate-content/generate-content), [Open-Meteo](https://open-meteo.com/en/docs)를 기준으로 맞췄습니다.
 

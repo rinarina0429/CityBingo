@@ -1,7 +1,5 @@
 import { generateCity } from "../../server/generate-city";
 
-// 단일 개발 서버의 과도한 요청을 제한합니다. 공개 배포 시 공유 저장소 기반 제한이 필요합니다.
-let requests: number[] = [];
 export async function POST(request: Request) {
   let body;
   try {
@@ -37,14 +35,6 @@ export async function POST(request: Request) {
       },
       { status: 503 },
     );
-  const now = Date.now();
-  requests = requests.filter((time) => now - time < 60000);
-  if (requests.length >= 6)
-    return Response.json(
-      { error: "잠시 후 다시 시도해 주세요." },
-      { status: 429, headers: { "Retry-After": "60" } },
-    );
-  requests.push(now);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 35000);
   const abort = () => controller.abort();
