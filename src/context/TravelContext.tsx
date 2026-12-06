@@ -66,7 +66,15 @@ export function TravelProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function commit(next: TravelData) {
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch (e) {
+      if (e instanceof Error && e.name === "QuotaExceededError")
+        throw new Error(
+          "브라우저 저장 공간이 부족해요. 더 작은 사진을 선택하거나 휴대폰 앱을 이용해 주세요.",
+        );
+      throw e;
+    }
     current.current = next;
     setData(next);
   }
