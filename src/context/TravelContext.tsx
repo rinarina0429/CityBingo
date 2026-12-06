@@ -10,7 +10,7 @@ import {
 import { initialCities } from "../data/cities";
 import type { City, Memory, TravelData } from "../types";
 import { limitNote, normalizeCity } from "../utils/bingo";
-import { isCity, parseTravelData } from "../utils/validation";
+import { parseTravelData } from "../utils/validation";
 import { removePhoto, savePhoto } from "../services/photos";
 
 const STORAGE_KEY = "city-bingo:v1";
@@ -73,14 +73,9 @@ export function TravelProvider({ children }: { children: ReactNode }) {
   async function addCity(city: City) {
     if (!ready || writing.current)
       throw new Error("저장 중이에요. 잠시 후 다시 시도해 주세요.");
-    if (!isCity(city)) throw new Error("9개 미션을 다시 생성해 주세요.");
     const existing = current.current.cities.find(
       (c) =>
-        c.id === city.id ||
-        normalizeCity(c.name) === normalizeCity(city.name) ||
-        (c.country === city.country &&
-          Math.abs(c.latitude - city.latitude) < 0.03 &&
-          Math.abs(c.longitude - city.longitude) < 0.03),
+        c.id === city.id || normalizeCity(c.name) === normalizeCity(city.name),
     );
     if (existing) return existing.id;
     writing.current = true;

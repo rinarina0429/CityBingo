@@ -3,13 +3,7 @@ import { generateCity } from "../../server/generate-city";
 export async function POST(request: Request) {
   let body;
   try {
-    const raw = await request.text();
-    if (raw.length > 1024)
-      return Response.json(
-        { error: "도시 이름을 짧게 입력해 주세요." },
-        { status: 400 },
-      );
-    body = JSON.parse(raw);
+    body = await request.json();
   } catch {
     return Response.json(
       { error: "도시 이름을 입력해 주세요." },
