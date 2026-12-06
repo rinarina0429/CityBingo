@@ -63,7 +63,7 @@ export default function PassportScreen({
               {cities.map((city) => (
                 <Chip
                   key={city.id}
-                  label={city.name === "슈투트가르트" ? "슈투트" : city.name}
+                  label={city.name}
                   selected={filter === city.id}
                   onPress={() => setFilter(city.id)}
                 />
