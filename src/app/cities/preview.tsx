@@ -5,6 +5,7 @@ import { BingoGrid, BingoStatistics } from "../../components/TravelCards";
 import { Button, Feedback, Heading, Screen } from "../../components/ui";
 import { useTravel } from "../../context/TravelContext";
 import { colors, styles as s } from "../../theme";
+import { cityObject } from "../../utils/bingo";
 export default function PreviewScreen() {
   const { draft, addCity } = useTravel();
   const [busy, setBusy] = useState(false);
@@ -58,7 +59,7 @@ export default function PreviewScreen() {
         >
           AI 생성
         </Text>
-        <Heading title={`${draft.name}를 발견하는 9가지 방법`} />
+        <Heading title={`${cityObject(draft.name)} 발견하는 9가지 방법`} />
         <Text style={s.caption}>
           {draft.country} · {draft.name}
         </Text>

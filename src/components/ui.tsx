@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import type { ReactNode } from "react";
 import {
   ActivityIndicator,
@@ -130,18 +130,28 @@ export function Screen({
   back,
   children,
   footer,
-  tab,
+  inTabs = false,
   scroll = true,
 }: {
   title: string;
   back?: boolean;
   children: ReactNode;
   footer?: ReactNode;
-  tab?: "explore" | "passport";
+  inTabs?: boolean;
   scroll?: boolean;
 }) {
+  const focused = useIsFocused();
   return (
-    <SafeAreaView style={ui.safe} edges={["top", "left", "right", "bottom"]}>
+    <SafeAreaView
+      aria-hidden={!focused}
+      accessibilityElementsHidden={!focused}
+      importantForAccessibility={focused ? "auto" : "no-hide-descendants"}
+      pointerEvents={focused ? "auto" : "none"}
+      style={ui.safe}
+      edges={
+        inTabs ? ["top", "left", "right"] : ["top", "left", "right", "bottom"]
+      }
+    >
       <View style={ui.shell}>
         <View style={[ui.header, back && { paddingLeft: 12 }]}>
           {back && (
@@ -175,39 +185,6 @@ export function Screen({
           )}
           {footer && <View style={ui.footer}>{footer}</View>}
         </KeyboardAvoidingView>
-        {tab && (
-          <View style={ui.tabs}>
-            {(
-              [
-                { key: "explore", label: "도시 탐색", href: "/" },
-                { key: "passport", label: "여행 여권", href: "/passport" },
-              ] as const
-            ).map((item) => (
-              <TouchableOpacity
-                key={item.key}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: tab === item.key }}
-                style={[
-                  ui.tab,
-                  tab === item.key && { backgroundColor: colors.accent },
-                ]}
-                onPress={() => router.navigate(item.href)}
-              >
-                <Icon
-                  name={tab === item.key ? `${item.key}Active` : item.key}
-                />
-                <Text
-                  style={[
-                    s.caption,
-                    tab === item.key && { color: colors.action },
-                  ]}
-                >
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
       </View>
     </SafeAreaView>
   );
@@ -357,21 +334,6 @@ const ui = StyleSheet.create({
     paddingVertical: 16,
     gap: 8,
     backgroundColor: colors.canvas,
-  },
-  tabs: {
-    flexDirection: "row",
-    gap: 8,
-    padding: 8,
-    backgroundColor: colors.card,
-  },
-  tab: {
-    flex: 1,
-    minHeight: 56,
-    borderRadius: 12,
-    gap: 4,
-    paddingVertical: 4,
-    justifyContent: "center",
-    alignItems: "center",
   },
   feedback: { gap: 16, paddingVertical: 24 },
   chip: {

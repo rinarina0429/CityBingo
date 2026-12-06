@@ -35,7 +35,7 @@
         "expo-image-picker",
         {
           "photosPermission": "여행 미션을 인증할 사진을 선택합니다.",
-          "cameraPermission": false,
+          "cameraPermission": "여행 미션을 인증할 사진을 촬영하기 위해 카메라를 사용합니다.",
           "microphonePermission": false
         }
       ]

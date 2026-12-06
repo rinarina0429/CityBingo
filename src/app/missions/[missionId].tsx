@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import {
   Alert,
   Linking,
+  Modal,
   Platform,
   StyleSheet,
   Text,
@@ -33,6 +34,8 @@ export default function MissionScreen() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [showPhotoSources, setShowPhotoSources] = useState(false);
+  const pickingRef = useRef(false);
   const [allowLeave, setAllowLeave] = useState(false);
   const [permissionError, setPermissionError] = useState(false);
   const submitting = useRef(false);
@@ -55,18 +58,58 @@ export default function MissionScreen() {
         ]);
     },
   );
-  // 17강 lab2a: launchImageLibraryAsync → canceled 확인 → assets[0].uri.
-  async function pickImage() {
+  function choosePhotoSource() {
+    if (submitting.current || pickingRef.current) return;
+    if (Platform.OS === "web") {
+      setShowPhotoSources(true);
+      return;
+    }
+    Alert.alert(
+      "사진 첨부",
+      "사진을 가져올 방법을 선택해 주세요.",
+      [
+        { text: "카메라로 촬영", onPress: () => void pickImage("camera") },
+        { text: "앨범에서 선택", onPress: () => void pickImage("library") },
+        { text: "취소", style: "cancel" },
+      ],
+      { cancelable: true },
+    );
+  }
+  // 17강의 사진 선택 흐름에 촬영과 카메라 권한 확인을 추가합니다.
+  async function pickImage(source: "camera" | "library") {
+    if (submitting.current || pickingRef.current) return;
+    pickingRef.current = true;
+    setShowPhotoSources(false);
     setPicking(true);
     setError("");
     setPermissionError(false);
     try {
-      // SDK 58의 사진 전용 시스템 선택기는 사진첩 전체 권한이 필요 없습니다.
-      const result = await ImagePicker.launchImageLibraryAsync({
+      if (source === "camera" && Platform.OS !== "web") {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) {
+          setPermissionError(!permission.canAskAgain);
+          setError(
+            permission.canAskAgain
+              ? "촬영하려면 카메라 권한을 허용해 주세요. 앨범에서 사진을 선택할 수도 있어요."
+              : "카메라 접근이 제한되어 있어요. 기기 설정에서 카메라 권한을 허용하거나 앨범에서 사진을 선택해 주세요.",
+          );
+          return;
+        }
+      }
+      // 웹에서는 버튼을 누른 직후 선택기를 열어야 합니다.
+      // 사진 전용 앨범 선택기는 사진첩 전체 권한이 필요 없습니다.
+      const options: ImagePicker.ImagePickerOptions = {
         mediaTypes: ["images"],
         allowsMultipleSelection: false,
         quality: 0.8,
-      });
+      };
+      const result =
+        source === "camera"
+          ? await ImagePicker.launchCameraAsync({
+              ...options,
+              cameraType: ImagePicker.CameraType.back,
+            })
+          : await ImagePicker.launchImageLibraryAsync(options);
       if (!result.canceled && result.assets[0]) {
         const asset = result.assets[0];
         if (asset.fileSize && asset.fileSize > 20 * 1024 * 1024)
@@ -79,10 +122,13 @@ export default function MissionScreen() {
       setPermissionError(denied);
       setError(
         denied
-          ? "사진 접근이 제한되어 있어요. 기기 설정에서 사진 권한을 확인해 주세요."
-          : message || "사진을 열지 못했어요. 다시 선택해 주세요.",
+          ? `접근이 제한되어 있어요. 기기 설정에서 ${source === "camera" ? "카메라" : "사진"} 권한을 확인해 주세요.`
+          : source === "camera"
+            ? "카메라를 열거나 사진을 처리하지 못했어요. 다시 촬영하거나 앨범에서 선택해 주세요."
+            : message || "사진을 열지 못했어요. 다시 선택해 주세요.",
       );
     } finally {
+      pickingRef.current = false;
       setPicking(false);
     }
   }
@@ -150,12 +196,20 @@ export default function MissionScreen() {
       ) : previous ? (
         <MemoryPhoto reference={previous.photo} style={local.photo} />
       ) : (
-        <View style={local.placeholder}>
+        <TouchableOpacity
+          style={local.placeholder}
+          onPress={choosePhotoSource}
+          disabled={busy || picking}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityLabel="미션 인증 사진 추가하기"
+          accessibilityState={{ disabled: busy || picking, busy: picking }}
+        >
           <Icon name="photo" />
           <Text style={[s.caption, s.center]}>
             미션 인증 사진 1장을 첨부해 주세요
           </Text>
-        </View>
+        </TouchableOpacity>
       )}
       <View style={s.group}>
         <Text style={[s.caption, { color: colors.action }]}>
@@ -177,7 +231,7 @@ export default function MissionScreen() {
         <Button
           title={hasPhoto ? "사진 변경하기" : "사진 추가하기"}
           secondary
-          onPress={pickImage}
+          onPress={choosePhotoSource}
           busy={picking}
           disabled={busy}
         />
@@ -189,6 +243,7 @@ export default function MissionScreen() {
         </View>
         <TextInput
           multiline
+          numberOfLines={1}
           editable={!busy}
           value={note}
           onChangeText={(text) => setNote(limitNote(text))}
@@ -204,7 +259,9 @@ export default function MissionScreen() {
           accessibilityRole="button"
           onPress={() => {
             void Linking.openSettings().catch(() =>
-              setError("기기 설정에서 사진 접근을 허용해 주세요."),
+              setError(
+                "설정을 열지 못했어요. 기기 설정에서 카메라 또는 사진 접근 권한을 확인해 주세요.",
+              ),
             );
           }}
         >
@@ -213,10 +270,52 @@ export default function MissionScreen() {
           </Text>
         </TouchableOpacity>
       )}
+      <Modal
+        visible={showPhotoSources}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowPhotoSources(false)}
+      >
+        <View style={local.overlay}>
+          <View style={local.sourceDialog} accessibilityViewIsModal>
+            <Text style={s.title}>사진 첨부</Text>
+            <Text style={s.body}>사진을 가져올 방법을 선택해 주세요.</Text>
+            <Button
+              title="카메라로 촬영"
+              onPress={() => void pickImage("camera")}
+            />
+            <Button
+              title="앨범에서 선택"
+              secondary
+              onPress={() => void pickImage("library")}
+            />
+            <Button
+              title="취소"
+              secondary
+              onPress={() => setShowPhotoSources(false)}
+            />
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }
 const local = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.35)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  sourceDialog: {
+    width: "100%",
+    maxWidth: 380,
+    backgroundColor: colors.canvas,
+    borderRadius: 16,
+    padding: 24,
+    gap: 12,
+  },
   photo: { height: 192, width: "100%", borderRadius: 16 },
   placeholder: {
     height: 192,

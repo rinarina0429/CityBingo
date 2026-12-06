@@ -15,7 +15,7 @@ export default function ExploreScreen() {
     normalizeCity(city.name).includes(normalizeCity(search)),
   );
   return (
-    <Screen title="City Bingo" tab="explore" scroll={false}>
+    <Screen title="City Bingo" inTabs scroll={false}>
       <FlatList
         data={filtered}
         keyExtractor={(city) => city.id}

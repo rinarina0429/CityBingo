@@ -44,3 +44,10 @@ export function limitNote(value: string) {
 export function normalizeCity(value: string) {
   return value.normalize("NFKC").trim().replace(/\s+/g, "").toLocaleLowerCase();
 }
+
+export function cityObject(name: string) {
+  const last = name.charCodeAt(name.length - 1);
+  const hasFinalConsonant =
+    last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0;
+  return `${name}${hasFinalConsonant ? "을" : "를"}`;
+}

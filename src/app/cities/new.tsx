@@ -10,7 +10,7 @@ import {
 import { Button, Chip, Feedback, Icon, Screen } from "../../components/ui";
 import { useTravel } from "../../context/TravelContext";
 import { colors, styles as s } from "../../theme";
-import { normalizeCity } from "../../utils/bingo";
+import { cityObject, normalizeCity } from "../../utils/bingo";
 import { isCity } from "../../utils/validation";
 
 export default function NewCityScreen() {
@@ -100,7 +100,7 @@ export default function NewCityScreen() {
         >
           <Icon name="logo" />
           <Text style={[s.heading, s.center]}>
-            {name.trim()}를 발견할 준비를 하고 있어요.
+            {cityObject(name.trim())} 발견할 준비를 하고 있어요.
           </Text>
           <Text style={[s.body, s.center]}>
             도시의 특별한 장소와 경험을 모아{"\n"}9가지 미션을 만들고 있어요.

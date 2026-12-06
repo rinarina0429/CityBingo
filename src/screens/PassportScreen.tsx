@@ -12,9 +12,12 @@ import { Chip, Feedback, Heading, Screen, Statistics } from "../components/ui";
 import { useTravel } from "../context/TravelContext";
 import { colors, styles as s } from "../theme";
 import { getTotals } from "../utils/bingo";
-export default function PassportScreen() {
-  const { all, city: initialCity } = useLocalSearchParams<{
-    all?: string;
+export default function PassportScreen({
+  showAll = false,
+}: {
+  showAll?: boolean;
+}) {
+  const { city: initialCity } = useLocalSearchParams<{
     city?: string;
   }>();
   const { cities, memories } = useTravel();
@@ -23,12 +26,11 @@ export default function PassportScreen() {
   const filtered = memories
     .filter((m) => filter === "all" || m.cityId === filter)
     .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
-  const showAll = all === "1";
   return (
     <Screen
       title={showAll ? "전체 여행 기억" : "여행 여권"}
       back={showAll}
-      tab="passport"
+      inTabs
       scroll={false}
     >
       <FlatList
@@ -77,8 +79,8 @@ export default function PassportScreen() {
                   style={{ minHeight: 44, justifyContent: "center" }}
                   onPress={() =>
                     router.push({
-                      pathname: "/passport",
-                      params: { all: "1", city: filter },
+                      pathname: "/passport/all",
+                      params: { city: filter },
                     })
                   }
                 >

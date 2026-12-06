@@ -1,9 +1,7 @@
-import {
-  useFonts,
-  NotoSansKR_400Regular,
-  NotoSansKR_500Medium,
-  NotoSansKR_700Bold,
-} from "@expo-google-fonts/noto-sans-kr";
+import { useFonts } from "expo-font";
+import { NotoSansKR_400Regular } from "@expo-google-fonts/noto-sans-kr/400Regular";
+import { NotoSansKR_500Medium } from "@expo-google-fonts/noto-sans-kr/500Medium";
+import { NotoSansKR_700Bold } from "@expo-google-fonts/noto-sans-kr/700Bold";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
@@ -11,6 +9,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Button, Icon } from "../components/ui";
 import { TravelProvider, useTravel } from "../context/TravelContext";
 import { colors, styles as s } from "../theme";
+
+export const unstable_settings = { anchor: "(tabs)" };
 
 function Navigation() {
   const { ready, error, reload } = useTravel();

@@ -215,7 +215,7 @@ export function BingoGrid({
                     key={mission.id}
                     disabled={preview}
                     accessibilityRole={preview ? "text" : "button"}
-                    accessibilityLabel={`미션 ${number}, ${mission.title}, ${memory ? "사진 인증 완료" : "미완료"}`}
+                    accessibilityLabel={`미션 ${number}, ${mission.title.replace(/\s+(\S+)$/, "\n$1")}, ${memory ? "사진 인증 완료" : "미완료"}`}
                     style={[
                       card.cell,
                       !!memory && { borderColor: colors.success },
@@ -258,7 +258,7 @@ export function BingoGrid({
                         !!memory && { color: "#FFFFFF" },
                       ]}
                     >
-                      {mission.title}
+                      {mission.title.replace(/\s+(\S+)$/, "\n$1")}
                     </Text>
                   </TouchableOpacity>
                 );
