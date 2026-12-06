@@ -57,11 +57,8 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 ```bash
 npm run typecheck
 npm run lint
-npm test
 npx expo export --platform all
 ```
-
-`tests/`는 Node의 기본 테스트 러너와 기존 TypeScript 컴파일러를 사용합니다. 빙고 집계, 도시별 통계 분리, 100자 제한, 저장 데이터 검증, Gemini 응답·오류 처리를 검사합니다.
 
 브라우저에서 탭 5회 왕복·각 탭의 상세 화면 유지·한 번의 뒤로가기 복귀, 390px·320px 화면, 검색, 사진 필수 조건, 실제 파일 선택, 완료 저장, 여권, 수정, 새로고침 후 사진/기록 복원, AI 키 미설정 오류, 모의 AI 응답의 미리보기·추가를 확인했습니다. iOS/Android는 번들 생성으로 검증하며, 실제 기기 사진 선택·권한·키보드·네이티브 스플래시는 기기에서 확인해야 합니다. 실제 Gemini 응답은 본인 키를 연결한 뒤 확인해야 합니다.
 
