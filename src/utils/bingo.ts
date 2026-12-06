@@ -42,7 +42,7 @@ export function limitNote(value: string) {
   return Array.from(value).slice(0, 100).join("");
 }
 export function normalizeCity(value: string) {
-  return value.normalize("NFKC").trim().replace(/\s+/g, "").toLocaleLowerCase();
+  return value.trim().toLowerCase();
 }
 
 export function cityObject(name: string) {
