@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
-import { router, useLocalSearchParams, usePreventRemove } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import {
   Alert,
@@ -36,28 +36,8 @@ export default function MissionScreen() {
   const [picking, setPicking] = useState(false);
   const [showPhotoSources, setShowPhotoSources] = useState(false);
   const pickingRef = useRef(false);
-  const [allowLeave, setAllowLeave] = useState(false);
   const [permissionError, setPermissionError] = useState(false);
   const submitting = useRef(false);
-  const dirty = !!photo || note !== (previous?.note ?? "");
-  const disablePrevention = usePreventRemove(
-    (dirty || busy) && !allowLeave,
-    ({ repeat }) => {
-      if (submitting.current) return;
-      const discard = () => {
-        setAllowLeave(true);
-        repeat();
-      };
-      if (Platform.OS === "web") {
-        if (window.confirm("작성 중인 내용을 저장하지 않고 나갈까요?"))
-          discard();
-      } else
-        Alert.alert("작성 중인 기록이 있어요", "저장하지 않고 나갈까요?", [
-          { text: "계속 작성", style: "cancel" },
-          { text: "나가기", style: "destructive", onPress: discard },
-        ]);
-    },
-  );
   function choosePhotoSource() {
     if (submitting.current || pickingRef.current) return;
     if (Platform.OS === "web") {
@@ -140,8 +120,6 @@ export default function MissionScreen() {
     setError("");
     try {
       const memory = await saveMemory(city.id, mission.id, photo, note);
-      setAllowLeave(true);
-      disablePrevention();
       if (previous)
         router.dismissTo({
           pathname: "/memories/[memoryId]",
