@@ -24,4 +24,3 @@ export async function removePhoto(reference: string) {
   const file = new File(directory(), reference);
   if (file.exists) await file.delete();
 }
-export function releasePhoto(_uri: string) {}

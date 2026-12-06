@@ -13,7 +13,7 @@ import {
 import type { City, Memory } from "../types";
 import { colors, styles as s } from "../theme";
 import { formatDate, getProgress } from "../utils/bingo";
-import { loadPhoto, releasePhoto } from "../services/photos";
+import { loadPhoto } from "../services/photos";
 import { Icon, Statistics } from "./ui";
 
 const covers: Record<string, number> = {
@@ -29,20 +29,16 @@ export function usePhoto(reference?: string) {
   }>();
   useEffect(() => {
     let active = true;
-    let loaded: string | undefined;
     if (reference)
       loadPhoto(reference)
         .then((value) => {
-          loaded = value;
           if (active) setResult({ reference, uri: value });
-          else releasePhoto(value);
         })
         .catch(() => {
           if (active) setResult({ reference, error: true });
         });
     return () => {
       active = false;
-      if (loaded) releasePhoto(loaded);
     };
   }, [reference]);
   return {

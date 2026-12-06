@@ -18,6 +18,5 @@ export async function loadPhoto(reference: string) {
     throw new Error("이전에 저장한 웹 사진은 다시 첨부해 주세요.");
   return reference;
 }
-// 사진이 기록에 포함되므로 별도 파일 삭제나 임시 URL 해제가 필요 없습니다.
+// 공통 저장 코드에서 호출하지만, 웹 사진은 기록에 포함되어 별도 파일 삭제가 필요 없습니다.
 export async function removePhoto(_reference: string) {}
-export function releasePhoto(_uri: string) {}
