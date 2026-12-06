@@ -70,3 +70,52 @@ test("API의 빈 입력·잘못된 JSON·키 미설정을 처리하고 외부 �
   );
   assert.equal(mock.mock.callCount(), 0);
 });
+
+test("Gemini 설정 오류를 구분하고 외부 오류 원문의 비밀 값은 노출하지 않는다", async (t) => {
+  const mock = t.mock.method(global, "fetch", async () =>
+    Response.json(
+      {
+        error: {
+          message:
+            "The Gemini API free tier is not available for this project. Please set up billing. secret-test-key",
+        },
+      },
+      { status: 403 },
+    ),
+  );
+  await assert.rejects(
+    generateCity("도쿄", "secret-test-key", signal),
+    (error) => {
+      assert.match(error.message, /무료 사용이 불가능/);
+      assert.match(error.message, /결제 설정/);
+      assert.doesNotMatch(error.message, /secret-test-key/);
+      return true;
+    },
+  );
+  for (const [status, message, expected] of [
+    [400, "API key not valid. secret-test-key", /키가 유효하지/],
+    [403, "Permission denied secret-test-key", /사용 권한/],
+    [404, "Model not found secret-test-key", /모델을 사용할 수 없/],
+    [400, "Invalid request secret-test-key", /요청 형식/],
+    [429, "Quota exceeded secret-test-key", /사용 한도/],
+  ]) {
+    mock.mock.mockImplementation(async () =>
+      Response.json({ error: { message } }, { status }),
+    );
+    await assert.rejects(
+      generateCity("도쿄", "secret-test-key", signal),
+      (error) => {
+        assert.match(error.message, expected);
+        assert.doesNotMatch(error.message, /secret-test-key/);
+        return true;
+      },
+    );
+  }
+  mock.mock.mockImplementation(
+    async () => new Response("<html>secret-test-key</html>", { status: 503 }),
+  );
+  await assert.rejects(
+    generateCity("도쿄", "secret-test-key", signal),
+    /잠시 후 다시 시도/,
+  );
+});
